@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103d32">
+  <meta name="description" content="Sigue el recorrido del Correo Mágico de Navidad. Una experiencia navideña para todos.">
+  <title>Correo Mágico de Navidad</title>
+  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Correo Mágico de Navidad, inicio">
+      <img class="brand-logo" src="assets/logo/logo.svg" alt="">
+      <span class="brand-copy">
+        <strong>Correo Mágico</strong>
+        <small>DE NAVIDAD</small>
+      </span>
+    </a>
+    <div class="header-note"><span>✦</span> Un recorrido lleno de magia</div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div class="eyebrow"><span></span> UNA ENTREGA MUY ESPECIAL <span></span></div>
+      <h1>La magia está<br><em>en camino</em></h1>
+      <p class="intro-copy">Hay mensajes que hacen especial la Navidad. Acompaña esta carta en un recorrido lleno de ilusión, desde que llega al correo hasta su destino.</p>
+    </section>
+
+    <section class="tracking-card" aria-labelledby="tracking-title">
+      <div class="card-topline">
+        <span class="mini-label">SEGUIMIENTO DEL CORREO MÁGICO</span>
+        <span class="live-pill"><span></span> RECORRIDO EN VIVO</span>
+      </div>
+
+      <div class="letter-heading">
+        <div class="envelope-art" aria-hidden="true">
+          <span class="envelope-spark spark-one">✦</span>
+          <span class="envelope-spark spark-two">✧</span>
+          <div class="envelope">
+            <span class="envelope-flap"></span>
+            <span class="wax-seal">✦</span>
+          </div>
+        </div>
+        <div class="letter-info">
+          <p class="greeting">Una carta especial</p>
+          <h2 id="tracking-title">El viaje de la Navidad</h2>
+          <p>Una sola historia que compartimos todos.</p>
+          <p class="letter-code">DESTINO <strong>EL CORAZÓN DE LA NAVIDAD</strong></p>
+        </div>
+      </div>
+
+      <div class="current-status" aria-live="polite">
+        <div class="status-icon" id="status-icon">✉</div>
+        <div class="status-copy">
+          <span class="mini-label">ESTADO ACTUAL</span>
+          <h3 id="status-title">Carta recibida</h3>
+          <p id="status-description">El correo mágico ha recibido esta carta. Su viaje está por comenzar.</p>
+          <span class="updated-date" id="status-date">El recorrido está comenzando</span>
+        </div>
+      </div>
+
+      <section class="timeline-section" aria-labelledby="timeline-title">
+        <div class="timeline-heading">
+          <h3 id="timeline-title">El recorrido de la carta</h3>
+          <span id="progress-label">Etapa 1 de 4</span>
+        </div>
+        <ol class="timeline" id="timeline">
+          <li class="timeline-item current">
+            <span class="timeline-node">✉</span>
+            <span class="timeline-label">Recibida</span>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-node">♡</span>
+            <span class="timeline-label">Leída</span>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-node">✧</span>
+            <span class="timeline-label">En camino</span>
+          </li>
+          <li class="timeline-item">
+            <span class="timeline-node">★</span>
+            <span class="timeline-label">Entregada</span>
+          </li>
+        </ol>
+      </section>
+
+      <div class="north-pole-note">
+        <span class="note-star">✦</span>
+        <p><strong>Un mensaje desde el Polo Norte</strong><br>La magia de la Navidad no está solamente en los regalos, sino también en los pequeños detalles que nos hacen sonreír.</p>
+      </div>
+
+      <section class="letter-reveal">
+        <button class="letter-button" id="open-letter" type="button" aria-expanded="false" aria-controls="letter-message">
+          <span class="button-icon">✉</span>
+          <span id="letter-button-label">Abrir mensaje navideño</span>
+          <span class="button-arrow" aria-hidden="true">↓</span>
+        </button>
+        <div class="letter-message" id="letter-message" hidden>
+          <div class="letter-paper">
+            <p class="letter-kicker">UN MENSAJE ESPECIAL</p>
+            <h3>La Navidad también se comparte</h3>
+            <p>Que esta temporada esté llena de momentos que se conviertan en recuerdos, de sonrisas inesperadas y de personas que hagan más bonito cada día.</p>
+            <p>Gracias por formar parte de este pequeño recorrido. ¡Feliz Navidad!</p>
+            <p class="letter-signature">Con cariño,<br><strong>Correo Mágico de Navidad</strong></p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <p class="closing-line">Que la magia encuentre siempre el camino. <span>✦</span></p>
+  </main>
+
+  <footer class="site-footer">
+    <span>Correo Mágico de Navidad</span>
+    <span>Hecho para compartir la ilusión <b>♥</b></span>
+  </footer>
+</body>
+</html>

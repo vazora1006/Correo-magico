@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generar QR | Correo Mágico</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 16px;background:#0b3029;color:#24352e;font:15px Arial,sans-serif;display:grid;place-items:center}
+    main{width:min(460px,100%);padding:28px;border-radius:16px;background:#fffdf7;text-align:center;box-shadow:0 20px 60px #0004}
+    h1{margin:0 0 8px;color:#103d32;font:600 28px Georgia,serif}p{color:#68766d;line-height:1.6;font-size:13px}
+    input{width:100%;padding:13px;border:1px solid #d8d6ca;border-radius:8px;font-size:14px;margin:10px 0}
+    button{padding:12px 18px;border:0;border-radius:8px;background:#103d32;color:white;font-weight:700;cursor:pointer;margin:6px}
+    #qr{display:grid;place-items:center;min-height:260px;margin:18px auto}
+    #qr canvas,#qr img{max-width:100%;height:auto}
+    .hint{font-size:11px;color:#8a8f87}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Correo Mágico</h1>
+    <p>Genera el único QR que llevará a todos al recorrido navideño.</p>
+    <label for="site-url">Dirección pública del sitio</label>
+    <input id="site-url" type="url" placeholder="https://usuario.github.io/repositorio/" required>
+    <button id="make" type="button">Generar QR</button>
+    <div id="qr" aria-live="polite"></div>
+    <button id="download" type="button" hidden>Descargar QR PNG</button>
+    <p class="hint">Abre este archivo después de publicar el sitio. El QR no cambia mientras la dirección del repositorio sea la misma.</p>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const input=document.getElementById("site-url");
+    const qr=document.getElementById("qr");
+    const download=document.getElementById("download");
+    document.getElementById("make").addEventListener("click",()=>{
+      const value=input.value.trim();
+      try { new URL(value); } catch { alert("Escribe una dirección válida del sitio publicado."); return; }
+      qr.innerHTML="";
+      new QRCode(qr,{text:value,width:240,height:240,colorDark:"#103d32",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+      download.hidden=false;
+    });
+    download.addEventListener("click",()=>{
+      const canvas=qr.querySelector("canvas");
+      const image=qr.querySelector("img");
+      const url=canvas?canvas.toDataURL("image/png"):image?.src;
+      if(!url){alert("Primero genera el QR.");return;}
+      const a=document.createElement("a");a.href=url;a.download="correo-magico-qr-general.png";a.click();
+    });
+  </script>
+</body>
+</html>
