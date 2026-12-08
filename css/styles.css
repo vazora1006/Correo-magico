@@ -175,3 +175,43 @@ h1 em { color: var(--gold-light); font-weight: 500; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Ajustes de tamaño de mascota y logotipo */
+
+/* Logo de El Coco */
+.brand-logo {
+  width: 66px;
+  height: 66px;
+}
+
+/* Imagen de la mascota en el estado actual */
+.status-icon {
+  width: 116px;
+  height: 116px;
+  flex: 0 0 116px;
+  border-radius: 12px;
+  background: transparent;
+  overflow: visible;
+  padding: 0;
+}
+
+.status-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 600px) {
+  .brand-logo {
+    width: 54px;
+    height: 54px;
+  }
+
+  .status-icon {
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+  }
+}
