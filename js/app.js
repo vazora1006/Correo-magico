@@ -3,10 +3,14 @@
 
   const config = window.CORREO_CONFIG || {};
   const etapas = Array.isArray(config.etapas) ? config.etapas : [];
+  const mensajes = config.mensajesDiarios || {};
   const $ = (selector) => document.querySelector(selector);
 
   const RUTA_MASCOTA =
     "https://raw.githubusercontent.com/joujua1006-create/Correo-magico/main/correo_magico_assets/mascota/";
+
+  const LOGO_COCO =
+    "https://raw.githubusercontent.com/joujua1006-create/Correo-magico/main/correo_magico_assets/marca/logo-el-coco-original.png";
 
   const etapaPreparacion = {
     titulo: "¡Escribe tu carta!",
@@ -15,6 +19,56 @@
     imagen: "escritura.png",
     icono: "✎"
   };
+
+  let paginaCerrada = false;
+
+  function fechaCentroMexico() {
+    const partes = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Mexico_City",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+
+    const obtener = (tipo) =>
+      partes.find((parte) => parte.type === tipo)?.value || "";
+
+    return `${obtener("year")}-${obtener("month")}-${obtener("day")}`;
+  }
+
+  function cerrarPagina() {
+    if (paginaCerrada) return;
+
+    paginaCerrada = true;
+
+    document.body.className = "year-end-body";
+
+    document.body.innerHTML = `
+      <main class="year-end-screen">
+        <img
+          class="year-end-logo"
+          src="${LOGO_COCO}"
+          alt="El Coco, Correo Mágico de Navidad"
+        >
+        <h1>Nos vemos el próximo año</h1>
+        <p>Gracias por formar parte de esta aventura navideña.</p>
+        <span>✦</span>
+      </main>
+    `;
+  }
+
+  function revisarCierre() {
+    const fechaCierre = new Date(
+      config.fechaCierre || "2026-12-26T00:00:00-06:00"
+    ).getTime();
+
+    if (Date.now() >= fechaCierre) {
+      cerrarPagina();
+      return true;
+    }
+
+    return false;
+  }
 
   function etapaActual() {
     const ahora = Date.now();
@@ -43,7 +97,8 @@
     return new Intl.DateTimeFormat("es-MX", {
       day: "numeric",
       month: "long",
-      year: "numeric"
+      year: "numeric",
+      timeZone: "America/Mexico_City"
     }).format(fecha);
   }
 
@@ -67,7 +122,39 @@
     contenedor.replaceChildren(imagen);
   }
 
+  function actualizarMensajeDiario() {
+    const dia = fechaCentroMexico();
+
+    const mensaje =
+      mensajes[dia] ||
+      mensajes["2026-12-08"];
+
+    if (!mensaje) return;
+
+    const partes = dia.split("-");
+
+    const fechaTexto = new Intl.DateTimeFormat("es-MX", {
+      day: "numeric",
+      month: "long",
+      timeZone: "America/Mexico_City"
+    }).format(new Date(`${dia}T12:00:00-06:00`));
+
+    const etiqueta = $("#daily-message-date");
+    const titulo = $("#daily-message-title");
+    const cuerpo = $("#daily-message-body");
+    const cierre = $("#daily-message-closing");
+
+    if (etiqueta) {
+      etiqueta.textContent = `MENSAJE DEL ${fechaTexto.toUpperCase()}`;
+    }
+
+    if (titulo) titulo.textContent = mensaje.titulo;
+    if (cuerpo) cuerpo.textContent = mensaje.mensaje;
+    if (cierre) cierre.textContent = mensaje.cierre;
+  }
+
   function renderizarRecorrido() {
+    if (revisarCierre()) return;
     if (!etapas.length) return;
 
     const ahora = Date.now();
@@ -124,6 +211,8 @@
         nodo.textContent = etapas[indice]?.icono || "✦";
       }
     });
+
+    actualizarMensajeDiario();
   }
 
   function crearNieve() {
@@ -171,9 +260,11 @@
     });
   }
 
-  crearNieve();
-  renderizarRecorrido();
-  configurarCarta();
+  if (!revisarCierre()) {
+    crearNieve();
+    renderizarRecorrido();
+    configurarCarta();
 
-  window.setInterval(renderizarRecorrido, 60000);
+    window.setInterval(renderizarRecorrido, 60000);
+  }
 })();
