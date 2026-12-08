@@ -271,3 +271,89 @@ h1 em { color: var(--gold-light); font-weight: 500; }
   color: var(--gold-light);
   font-size: 24px;
 }
+
+
+
+/* Botón destacado del mensaje navideño */
+.letter-button {
+  width: 100%;
+  min-height: 76px;
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  border: 1px solid rgba(205, 171, 105, .75);
+  border-radius: 16px;
+
+  background: linear-gradient(135deg, #174b3b, #10382e);
+  color: #fff;
+
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .2px;
+
+  box-shadow: 0 7px 20px rgba(16, 61, 50, .20);
+  cursor: pointer;
+
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    background .25s ease;
+
+  animation: letterAttention 2.8s ease-in-out infinite;
+}
+
+.letter-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(16, 61, 50, .28);
+  background: linear-gradient(135deg, #205b47, #164536);
+}
+
+.letter-button:active {
+  transform: scale(.98);
+}
+
+.letter-button .button-icon {
+  font-size: 25px;
+}
+
+.letter-button .button-arrow {
+  font-size: 22px;
+  transition: transform .25s ease;
+}
+
+.letter-button[aria-expanded="true"] .button-arrow {
+  transform: rotate(180deg);
+}
+
+@keyframes letterAttention {
+  0%, 85%, 100% {
+    box-shadow: 0 7px 20px rgba(16, 61, 50, .20);
+  }
+  92% {
+    box-shadow: 0 7px 25px rgba(205, 171, 105, .55);
+  }
+}
+
+@media (max-width: 600px) {
+  .letter-button {
+    min-height: 72px;
+    padding: 17px 14px;
+    font-size: 15px;
+    gap: 10px;
+  }
+
+  .letter-button .button-icon {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-button {
+    animation: none;
+    transition: none;
+  }
+}
+
