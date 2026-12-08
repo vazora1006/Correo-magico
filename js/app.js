@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -39,24 +40,41 @@
     }).format(fecha);
   }
 
+  function mostrarMascota(etapa) {
+    const contenedor = $("#status-icon");
+    if (!contenedor) return;
+
+    const imagen = document.createElement("img");
+
+    imagen.src = RUTA_MASCOTA + etapa.imagen;
+    imagen.alt = etapa.titulo;
+    imagen.style.width = "100%";
+    imagen.style.height = "100%";
+    imagen.style.objectFit = "contain";
+
+    imagen.onerror = () => {
+      // Compatibilidad con las dos variantes del nombre.
+      if (etapa.imagen === "recibida.png") {
+        imagen.onerror = null;
+        imagen.src = RUTA_MASCOTA + "recibido.png";
+      }
+    };
+
+    contenedor.replaceChildren(imagen);
+  }
+
   function renderizarRecorrido() {
     if (!etapas.length) return;
 
     const actual = etapaActual();
     const etapa = etapas[actual];
 
+    mostrarMascota(etapa);
+
     const antesDeIniciar =
       actual === 0 &&
       etapas[0].fecha &&
       Date.now() < new Date(etapas[0].fecha).getTime();
-
-    $("#status-icon").innerHTML = antesDeIniciar
-      ? etapa.icono || "✦"
-      : `<img
-          src="${RUTA_MASCOTA}${etapa.imagen}"
-          alt="${etapa.titulo}"
-          style="width:100%;height:100%;object-fit:contain;"
-        >`;
 
     $("#status-title").textContent = antesDeIniciar
       ? etapa.tituloAntes || etapa.titulo
@@ -91,7 +109,6 @@
 
   function crearNieve() {
     const capa = $("#snow-layer");
-
     if (!capa) return;
 
     const cantidad = window.matchMedia("(max-width: 600px)").matches
@@ -137,6 +154,5 @@
   renderizarRecorrido();
   configurarCarta();
 
-  // Actualiza el recorrido automáticamente cada minuto.
   window.setInterval(renderizarRecorrido, 60000);
 })();
