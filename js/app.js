@@ -5,14 +5,21 @@
   const etapas = Array.isArray(config.etapas) ? config.etapas : [];
   const $ = (selector) => document.querySelector(selector);
 
+  const RUTA_MASCOTA =
+    "https://raw.githubusercontent.com/joujua1006-create/Correo-magico/main/correo_magico_assets/mascota/";
+
   function etapaActual() {
     const ahora = Date.now();
     let actual = 0;
 
     etapas.forEach((etapa, indice) => {
       if (!etapa.fecha) return;
+
       const fecha = new Date(etapa.fecha).getTime();
-      if (Number.isFinite(fecha) && ahora >= fecha) actual = indice;
+
+      if (Number.isFinite(fecha) && ahora >= fecha) {
+        actual = indice;
+      }
     });
 
     return Math.max(0, Math.min(actual, etapas.length - 1));
@@ -20,46 +27,80 @@
 
   function formatoFecha(valor) {
     if (!valor) return "";
+
     const fecha = new Date(valor);
+
     if (Number.isNaN(fecha.getTime())) return "";
+
     return new Intl.DateTimeFormat("es-MX", {
-      day: "numeric", month: "long", year: "numeric",
-      hour: "2-digit", minute: "2-digit"
+      day: "numeric",
+      month: "long",
+      year: "numeric"
     }).format(fecha);
   }
 
   function renderizarRecorrido() {
     if (!etapas.length) return;
+
     const actual = etapaActual();
     const etapa = etapas[actual];
 
-    $("#status-icon").textContent = etapa.icono || "✦";
-    $("#status-title").textContent = etapa.titulo;
-    $("#status-description").textContent = etapa.descripcion;
+    const antesDeIniciar =
+      actual === 0 &&
+      etapas[0].fecha &&
+      Date.now() < new Date(etapas[0].fecha).getTime();
 
-    const fechaActual = etapa.fecha ? formatoFecha(etapa.fecha) : "";
-    $("#status-date").textContent = fechaActual
-      ? `Esta etapa comenzó el ${fechaActual}`
-      : "El recorrido está comenzando";
+    $("#status-icon").innerHTML = antesDeIniciar
+      ? etapa.icono || "✦"
+      : `<img
+          src="${RUTA_MASCOTA}${etapa.imagen}"
+          alt="${etapa.titulo}"
+          style="width:100%;height:100%;object-fit:contain;"
+        >`;
 
-    $("#progress-label").textContent = `Etapa ${actual + 1} de ${etapas.length}`;
+    $("#status-title").textContent = antesDeIniciar
+      ? etapa.tituloAntes || etapa.titulo
+      : etapa.titulo;
+
+    $("#status-description").textContent = antesDeIniciar
+      ? etapa.descripcionAntes || etapa.descripcion
+      : etapa.descripcion;
+
+    const fechaActual = formatoFecha(etapa.fecha);
+
+    $("#status-date").textContent = antesDeIniciar
+      ? `La primera etapa comienza el ${fechaActual}`
+      : `Esta etapa comenzó el ${fechaActual}`;
+
+    $("#progress-label").textContent =
+      `Etapa ${actual + 1} de ${etapas.length}`;
 
     document.querySelectorAll(".timeline-item").forEach((item, indice) => {
       item.classList.toggle("completed", indice < actual);
       item.classList.toggle("current", indice === actual);
+
       const nodo = item.querySelector(".timeline-node");
-      if (indice < actual) nodo.textContent = "✓";
-      else nodo.textContent = etapas[indice]?.icono || "✦";
+
+      if (indice < actual) {
+        nodo.textContent = "✓";
+      } else {
+        nodo.textContent = etapas[indice]?.icono || "✦";
+      }
     });
   }
 
   function crearNieve() {
     const capa = $("#snow-layer");
+
     if (!capa) return;
-    const cantidad = window.matchMedia("(max-width: 600px)").matches ? 22 : 38;
+
+    const cantidad = window.matchMedia("(max-width: 600px)").matches
+      ? 22
+      : 38;
 
     for (let i = 0; i < cantidad; i++) {
       const copo = document.createElement("span");
+
       copo.className = "snowflake";
       copo.textContent = Math.random() > 0.5 ? "❄" : "·";
       copo.style.left = `${Math.random() * 100}%`;
@@ -68,6 +109,7 @@
       copo.style.setProperty("--duration", `${9 + Math.random() * 13}s`);
       copo.style.setProperty("--delay", `${-Math.random() * 18}s`);
       copo.style.setProperty("--drift", `${-35 + Math.random() * 70}px`);
+
       capa.appendChild(copo);
     }
   }
@@ -76,13 +118,18 @@
     const boton = $("#open-letter");
     const mensaje = $("#letter-message");
     const etiqueta = $("#letter-button-label");
+
     if (!boton || !mensaje) return;
 
     boton.addEventListener("click", () => {
       const abrir = boton.getAttribute("aria-expanded") !== "true";
+
       boton.setAttribute("aria-expanded", String(abrir));
       mensaje.hidden = !abrir;
-      etiqueta.textContent = abrir ? "Cerrar mensaje navideño" : "Abrir mensaje navideño";
+
+      etiqueta.textContent = abrir
+        ? "Cerrar mensaje navideño"
+        : "Abrir mensaje navideño";
     });
   }
 
@@ -90,6 +137,6 @@
   renderizarRecorrido();
   configurarCarta();
 
-  // Revisa el horario cada minuto para actualizar la misma etapa a todos.
+  // Actualiza el recorrido automáticamente cada minuto.
   window.setInterval(renderizarRecorrido, 60000);
 })();
