@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -8,6 +7,14 @@
 
   const RUTA_MASCOTA =
     "https://raw.githubusercontent.com/joujua1006-create/Correo-magico/main/correo_magico_assets/mascota/";
+
+  const etapaPreparacion = {
+    titulo: "¡Escribe tu carta!",
+    descripcion:
+      "La magia de la Navidad comienza con tus palabras. Escribe tu carta y prepárala para nuestro correo mágico. El 18 de diciembre pasaremos a recogerla. ¡No olvides tenerla lista!",
+    imagen: "escritura.png",
+    icono: "✎"
+  };
 
   function etapaActual() {
     const ahora = Date.now();
@@ -51,13 +58,10 @@
     imagen.style.width = "100%";
     imagen.style.height = "100%";
     imagen.style.objectFit = "contain";
+    imagen.style.display = "block";
 
     imagen.onerror = () => {
-      // Compatibilidad con las dos variantes del nombre.
-      if (etapa.imagen === "recibida.png") {
-        imagen.onerror = null;
-        imagen.src = RUTA_MASCOTA + "recibido.png";
-      }
+      contenedor.textContent = etapa.icono || "✦";
     };
 
     contenedor.replaceChildren(imagen);
@@ -66,40 +70,55 @@
   function renderizarRecorrido() {
     if (!etapas.length) return;
 
+    const ahora = Date.now();
     const actual = etapaActual();
-    const etapa = etapas[actual];
+
+    const fechaPrimeraEtapa = new Date(etapas[0].fecha).getTime();
+
+    const antesDeIniciar =
+      Number.isFinite(fechaPrimeraEtapa) &&
+      ahora < fechaPrimeraEtapa;
+
+    const etapa = antesDeIniciar
+      ? etapaPreparacion
+      : etapas[actual];
 
     mostrarMascota(etapa);
 
-    const antesDeIniciar =
-      actual === 0 &&
-      etapas[0].fecha &&
-      Date.now() < new Date(etapas[0].fecha).getTime();
+    $("#status-title").textContent = etapa.titulo;
+    $("#status-description").textContent = etapa.descripcion;
 
-    $("#status-title").textContent = antesDeIniciar
-      ? etapa.tituloAntes || etapa.titulo
-      : etapa.titulo;
+    if (antesDeIniciar) {
+      $("#status-date").textContent =
+        "El 18 de diciembre pasaremos a recoger tu carta.";
+    } else {
+      const fechaActual = formatoFecha(etapa.fecha);
 
-    $("#status-description").textContent = antesDeIniciar
-      ? etapa.descripcionAntes || etapa.descripcion
-      : etapa.descripcion;
+      $("#status-date").textContent = fechaActual
+        ? `Esta etapa comenzó el ${fechaActual}`
+        : "El recorrido está comenzando";
+    }
 
-    const fechaActual = formatoFecha(etapa.fecha);
-
-    $("#status-date").textContent = antesDeIniciar
-      ? `La primera etapa comienza el ${fechaActual}`
-      : `Esta etapa comenzó el ${fechaActual}`;
-
-    $("#progress-label").textContent =
-      `Etapa ${actual + 1} de ${etapas.length}`;
+    $("#progress-label").textContent = antesDeIniciar
+      ? "¡Prepara tu carta!"
+      : `Etapa ${actual + 1} de ${etapas.length}`;
 
     document.querySelectorAll(".timeline-item").forEach((item, indice) => {
-      item.classList.toggle("completed", indice < actual);
-      item.classList.toggle("current", indice === actual);
+      item.classList.toggle(
+        "completed",
+        !antesDeIniciar && indice < actual
+      );
+
+      item.classList.toggle(
+        "current",
+        !antesDeIniciar && indice === actual
+      );
 
       const nodo = item.querySelector(".timeline-node");
 
-      if (indice < actual) {
+      if (!nodo) return;
+
+      if (!antesDeIniciar && indice < actual) {
         nodo.textContent = "✓";
       } else {
         nodo.textContent = etapas[indice]?.icono || "✦";
@@ -144,9 +163,11 @@
       boton.setAttribute("aria-expanded", String(abrir));
       mensaje.hidden = !abrir;
 
-      etiqueta.textContent = abrir
-        ? "Cerrar mensaje navideño"
-        : "Abrir mensaje navideño";
+      if (etiqueta) {
+        etiqueta.textContent = abrir
+          ? "Cerrar mensaje navideño"
+          : "Abrir mensaje navideño";
+      }
     });
   }
 
